@@ -10,7 +10,7 @@ from langchain_groq import ChatGroq
 from langgraph.graph import StateGraph, START, END
 from pydantic import BaseModel, Field
 
-MODEL_ID = os.getenv("AUTOMATE_MODEL", "openai/gpt-oss-20b")
+MODEL_ID = os.getenv("MotoMate_MODEL", "openai/gpt-oss-20b")
 INVENTORY_FILE = Path("inventory_template.csv")
 
 api_key = os.getenv("GROQ_API_KEY")
@@ -20,7 +20,7 @@ if not api_key:
 llm = ChatGroq(model=MODEL_ID, temperature=0.1, max_retries=3)
 
 
-class AutoMateState(TypedDict, total=False):
+class MotoMateState(TypedDict, total=False):
     """Shared information passed between graph nodes."""
     message: str
     intent: str
@@ -44,7 +44,7 @@ class IntentResult(BaseModel):
 classifier = llm.with_structured_output(IntentResult)
 
 
-def classify_node(state: AutoMateState) -> AutoMateState:
+def classify_node(state: MotoMateState) -> MotoMateState:
     """Use the LLM to classify the incoming message into one of three routes."""
     question = state.get("message", "").strip()
     if not question:
@@ -66,13 +66,13 @@ def classify_node(state: AutoMateState) -> AutoMateState:
         }
 
 
-def route_by_intent(state: AutoMateState) -> Literal["inventory", "faq", "other"]:
+def route_by_intent(state: MotoMateState) -> Literal["inventory", "faq", "other"]:
     """Select the next node using the classifier result."""
     intent = state.get("intent", "other")
     return intent if intent in {"inventory", "faq", "other"} else "other"
 
 
-def inventory_node(state: AutoMateState) -> AutoMateState:
+def inventory_node(state: MotoMateState) -> MotoMateState:
     """Search authorised local dealership inventory using Python filters."""
     question = state.get("message", "").lower()
     if not INVENTORY_FILE.exists():
@@ -103,14 +103,14 @@ def inventory_node(state: AutoMateState) -> AutoMateState:
 
     fuel = next((x for x in ["petrol", "electric"] if x in question), "")
     transmission = next((x for x in ["automatic", "manual"] if x in question), "")
-    body = next((x for x in ["sports bike", "commuter bike", "cruiser bike", "scooter"] if x in question), "")
+    body = next((x for x in ["scooter", "commuter", "sports", "cruiser"] if x in question), "")
 
     specific_terms = [
         word for word in re.findall(r"[a-z0-9]+", question)
         if len(word) > 3 and word not in {
             "find", "show", "available", "under", "below", "with", "from",
             "bikes", "bike", "stock", "inventory", "price", "budget", "automatic",
-            "manual", "petrol", "diesel", "electric", "vehicle", "vehicles",
+            "manual", "petrol", "electric", "vehicle", "vehicles",
             "commuter bike", "cruiser bike", "please", "have", "want"
         }
     ]
@@ -181,7 +181,7 @@ DEALERSHIP_FAQ = [
 ]
 
 
-def faq_node(state: AutoMateState) -> AutoMateState:
+def faq_node(state: MotoMateState) -> MotoMateState:
     """Answer dealership policy questions using approved reference facts."""
     prompt = (
         "You are MotoMate AI's dealership FAQ specialist. Answer only from these "
@@ -195,7 +195,7 @@ def faq_node(state: AutoMateState) -> AutoMateState:
     return {"reply": str(answer), "sources": ["DEALERSHIP_FAQ in task.py"]}
 
 
-def other_node(state: AutoMateState) -> AutoMateState:
+def other_node(state: MotoMateState) -> MotoMateState:
     """Handle greetings and general two-wheeler questions."""
     prompt = (
         "You are MotoMate AI, an English-only two-wheeler assistant. Respond to "
@@ -208,7 +208,7 @@ def other_node(state: AutoMateState) -> AutoMateState:
     return {"reply": str(answer), "sources": []}
 
 
-builder = StateGraph(AutoMateState)
+builder = StateGraph(MotoMateState)
 builder.add_node("classify", classify_node)
 builder.add_node("inventory_agent", inventory_node)
 builder.add_node("faq_agent", faq_node)
@@ -226,14 +226,14 @@ builder.add_conditional_edges(
 builder.add_edge("inventory_agent", END)
 builder.add_edge("faq_agent", END)
 builder.add_edge("general_agent", END)
-automate_graph = builder.compile()
+MotoMate_graph = builder.compile()
 
 
 def chat(message: str) -> dict:
     """Run a message through the graph and return its shared state."""
     if not message.strip():
         raise ValueError("Message cannot be empty.")
-    result = automate_graph.invoke({"message": message.strip()})
+    result = MotoMate_graph.invoke({"message": message.strip()})
     return {
         "intent": result.get("intent", "other"),
         "reply": result.get("reply", ""),
@@ -254,7 +254,7 @@ def run_chat() -> None:
         try:
             result = chat(message)
             print(f"\\n[Route: {result['intent']}]")
-            print("\\nAutoMate AI:", result["reply"])
+            print("\\nMotoMate AI:", result["reply"])
             if result["sources"]:
                 print("Sources:", ", ".join(result["sources"]))
         except Exception as error:

@@ -35,7 +35,7 @@ llm = ChatGroq(
 
 print("Model configured.")
 
-AUTOMATE_SYSTEM = """
+MotoMate_SYSTEM = """
 ROLE
 You are MotoMate AI, an unbiased two-wheeler information assistant.
 Respond only in English, regardless of the language used by the user. Do not switch to Hindi, Telugu, or any other language.
@@ -176,13 +176,13 @@ MAX_TURNS = 8
 chat_history = []
 
 memory_prompt = ChatPromptTemplate.from_messages([
-    ("system", AUTOMATE_SYSTEM),
+    ("system", MotoMate_SYSTEM),
     MessagesPlaceholder(variable_name="history"),
     ("human", "{question}"),
 ])
 memory_chain = memory_prompt | llm | StrOutputParser()
 
-def ask_automate(question: str) -> str:
+def ask_MotoMate(question: str) -> str:
     """Ask MotoMate AI and retain no more than eight conversation turns."""
     if not question.strip():
         raise ValueError("Question cannot be empty.")
@@ -198,13 +198,13 @@ def clear_memory() -> None:
     chat_history.clear()
     print("Memory cleared.")
 
-print(ask_automate("I mostly drive in the city and my budget is ₹9 lakh."))
+print(ask_MotoMate("I mostly drive in the city and my budget is ₹9 lakh."))
 print("Stored messages:", len(chat_history))
 
 def safe_ask(question: str) -> str:
     """Call MotoMate AI and return a user-friendly message on failure."""
     try:
-        return ask_automate(question)
+        return ask_MotoMate(question)
     except ValueError as error:
         return f"Input issue: {error}"
     except Exception as error:
@@ -229,4 +229,4 @@ while True:
         continue
 
     response = safe_ask(user_input)
-    print("\nAutoMate AI:", response, "\n")
+    print("\nMotoMate AI:", response, "\n")

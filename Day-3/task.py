@@ -50,7 +50,7 @@ else:
 
 print(f"Provider configured: {MODEL_PROVIDER}")
 
-AUTOMATE_SYSTEM = """
+MotoMate_SYSTEM = """
 You are MotoMate AI, an English-only AI sales and operations assistant for independent used-bike dealerships.
 
 GOAL
@@ -88,7 +88,7 @@ print("MotoMate AI instructions are ready.")
 agent = create_agent(
     model=model,
     tools=[],
-    system_prompt=AUTOMATE_SYSTEM,
+    system_prompt=MotoMate_SYSTEM,
 )
 
 print("MotoMate AI basic agent created.")
@@ -105,7 +105,7 @@ print(first_answer)
 MAX_TURNS = 8
 conversation_history = []
 
-def ask_automate(question: str) -> str:
+def ask_MotoMate(question: str) -> str:
     """Ask MotoMate AI and retain up to eight recent question/answer turns."""
     if not isinstance(question, str) or not question.strip():
         raise ValueError("Please enter a non-empty question.")
@@ -124,9 +124,9 @@ def reset_memory() -> None:
     conversation_history.clear()
     print("Conversation memory cleared.")
 
-print(ask_automate("My name is Rohit and my budget is ₹10 lakh."))
+print(ask_MotoMate("My name is Rohit and my budget is ₹10 lakh."))
 print("\nStored messages:", len(conversation_history))
-print(ask_automate("What is my name and budget?"))
+print(ask_MotoMate("What is my name and budget?"))
 
 uploaded = files.upload()
 
@@ -204,7 +204,7 @@ while True:
         reset_memory()
         continue
     try:
-        print("\nAutoMate AI:", ask_automate(user_input), "\n")
+        print("\nMotoMate AI:", ask_MotoMate(user_input), "\n")
     except Exception as exc:
         print(f"Agent error: {type(exc).__name__}: {exc}")
         print("Check your provider API key, model access, connection, and quota.")

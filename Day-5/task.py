@@ -286,7 +286,7 @@ def run_chat() -> None:
     if not thread_id:
         raise ValueError("A conversation ID is required.")
 
-    print("\nAutoMate AI — Dealership Knowledge Assistant")
+    print("\nMotoMate AI — Dealership Knowledge Assistant")
     print("Ask questions about the uploaded PDFs.")
     print("Type 'exit' to stop. Use another thread ID for a separate conversation.")
 
@@ -298,7 +298,7 @@ def run_chat() -> None:
             break
 
         try:
-            print("\nAutoMate AI:", chat(thread_id, question))
+            print("\nMotoMate AI:", chat(thread_id, question))
         except Exception as error:
             error_text = str(error).lower()
             if "429" in error_text or "rate limit" in error_text:

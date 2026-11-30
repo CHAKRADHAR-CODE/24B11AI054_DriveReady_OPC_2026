@@ -320,7 +320,7 @@ print("Spreadsheet:", spreadsheet.url)
 history = []
 
 
-def ask_automate(question: str) -> str:
+def ask_MotoMate(question: str) -> str:
     """Run the agent and keep at most eight user/assistant turns."""
     if not question.strip():
         raise ValueError("Question cannot be empty.")
@@ -343,7 +343,7 @@ def ask_automate(question: str) -> str:
 
 def run_chat():
     """Start a command-line conversation with MotoMate AI."""
-    print("\nAutoMate AI — Dealership Sales & Operations Co-Pilot")
+    print("\nMotoMate AI — Dealership Sales & Operations Co-Pilot")
     print("Type exit to stop or reset to clear memory.")
     print("Google Sheet:", spreadsheet.url)
     while True:
@@ -356,7 +356,7 @@ def run_chat():
             print("MotoMate AI: Memory cleared.")
             continue
         try:
-            print("\nAutoMate AI:", ask_automate(question))
+            print("\nMotoMate AI:", ask_MotoMate(question))
         except Exception as error:
             text = str(error).lower()
             if "429" in text or "rate limit" in text:
