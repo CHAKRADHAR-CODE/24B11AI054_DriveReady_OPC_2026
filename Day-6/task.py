@@ -10,7 +10,7 @@ from langchain_groq import ChatGroq
 from langgraph.graph import StateGraph, START, END
 from pydantic import BaseModel, Field
 
-MODEL_ID = os.getenv("MotoMate_MODEL", "openai/gpt-oss-20b")
+MODEL_ID = os.getenv("MOTOMATE_MODEL", "openai/gpt-oss-20b")
 INVENTORY_FILE = Path("inventory_template.csv")
 
 api_key = os.getenv("GROQ_API_KEY")
@@ -226,7 +226,7 @@ builder.add_conditional_edges(
 builder.add_edge("inventory_agent", END)
 builder.add_edge("faq_agent", END)
 builder.add_edge("general_agent", END)
-MotoMate_graph = builder.compile()
+motomate_graph = builder.compile()
 
 
 def chat(message: str) -> dict:
