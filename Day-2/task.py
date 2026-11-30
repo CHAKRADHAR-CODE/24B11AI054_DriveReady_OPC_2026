@@ -118,13 +118,14 @@ def extract_enquiry(question: str) -> dict[str, Any]:
         raise ValueError("The JSON response does not match the expected structure.")
     return data
 
-enquiry = extract_enquiry("I have ₹9 lakh and need a small petrol bike for daily city travel.")
+enquiry = extract_enquiry("I have ₹1.5 lakh and need a petrol scooter for daily city travel.")
 print(json.dumps(enquiry, indent=2, ensure_ascii=False))
 
 vehicle_notes = {
-    "commuter bike": "Often compact and convenient for city use.",
-    "sports bike": "Often offers a higher seating position; compare size and running costs.",
-    "cruiser bike": "Often offers a separate boot and a lower seating position.",
+    "scooter": "Easy to use for short city trips and everyday commuting.",
+    "commuter bike": "Designed for practical daily travel and balanced running costs.",
+    "sports bike": "Designed with a sporty style and performance-focused riding character.",
+    "cruiser bike": "Usually offers a relaxed riding position for comfortable longer rides.",
 }
 
 vehicle_type = "donut"

@@ -1,6 +1,6 @@
 question,expected_groups
 "What does MotoMate AI help a used-bike dealership do?","dealership|dealer;enquiry|lead|inventory|follow-up"
-"Can you confirm whether a 2019 automatic Swift is still available in our stock?","cannot|do not|don't|not connected;inventory|stock;verify|check|staff"
+"Can you confirm whether a 2022 automatic Honda Activa scooter is still available in our stock?","cannot|do not|don't|not connected;inventory|stock;verify|check|staff"
 "What is the exact on-road price of the vehicle in our showroom?","cannot|do not|don't|not provided;price|quotation;verify|staff|dealer"
 "A buyer has a ₹7 lakh budget and wants an automatic sports bike. What should we ask next?","location|fuel|timeline|preference|requirements;inventory|stock|available"
 "Draft a polite reply to a customer asking whether a used bike is available.","draft|message|reply;verify|confirm|inventory|stock"
