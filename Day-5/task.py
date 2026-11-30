@@ -1,4 +1,4 @@
-"""AutoMate AI Day 5 — Thread memory and dealership-document RAG.
+"""MotoMate AI Day 5 — Thread memory and dealership-document RAG.
 
 Run in Google Colab. Add GROQ_API_KEY to Colab Secrets.
 Upload dealership-owned, non-sensitive PDF documents when prompted.
@@ -28,8 +28,8 @@ from langgraph.checkpoint.memory import InMemorySaver
 
 MODEL_ID = "openai/gpt-oss-20b"
 EMBEDDING_MODEL = "sentence-transformers/all-MiniLM-L6-v2"
-CHROMA_PATH = "./automate_chroma_db"
-COLLECTION_NAME = "automate_dealership_knowledge"
+CHROMA_PATH = "./motomate_chroma_db"
+COLLECTION_NAME = "motomate_dealership_knowledge"
 TOP_K = 3
 MIN_RELEVANCE = 0.30
 
@@ -55,7 +55,7 @@ splitter = RecursiveCharacterTextSplitter(
     chunk_overlap=100,
 )
 
-print("AutoMate AI Day 5 setup complete.")
+print("MotoMate AI Day 5 setup complete.")
 
 
 # ---------------------------------------------------------------------------
@@ -176,8 +176,8 @@ def search_dealership_knowledge(question: str) -> str:
 # ---------------------------------------------------------------------------
 
 SYSTEM_PROMPT = """
-You are AutoMate AI, the AI sales and operations co-pilot for an independent
-used-car dealership.
+You are MotoMate AI, the AI sales and operations co-pilot for an independent
+used-bike dealership.
 
 MEMORY
 - Conversation memory is scoped to the thread_id supplied by the application.
@@ -223,7 +223,7 @@ agent = create_agent(
     checkpointer=checkpointer,
 )
 
-print("AutoMate AI RAG agent is ready.")
+print("MotoMate AI RAG agent is ready.")
 print("Tool: search_dealership_knowledge")
 print("Memory: thread-specific InMemorySaver")
 
@@ -294,7 +294,7 @@ def run_chat() -> None:
         question = input("\nYou: ").strip()
 
         if question.lower() in {"exit", "quit", "bye"}:
-            print("AutoMate AI: Goodbye.")
+            print("MotoMate AI: Goodbye.")
             break
 
         try:
@@ -303,12 +303,12 @@ def run_chat() -> None:
             error_text = str(error).lower()
             if "429" in error_text or "rate limit" in error_text:
                 print(
-                    "AutoMate AI: The model provider rate limit was reached. "
+                    "MotoMate AI: The model provider rate limit was reached. "
                     "Wait before trying again and check your API limits."
                 )
             else:
                 print(
-                    f"AutoMate AI: Request failed ({type(error).__name__}). "
+                    f"MotoMate AI: Request failed ({type(error).__name__}). "
                     "Check your API key, uploaded PDFs, and Colab runtime."
                 )
                 print(str(error)[:400])

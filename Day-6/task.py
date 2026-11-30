@@ -1,4 +1,4 @@
-"""AutoMate AI Day 6: LangGraph routing and specialist nodes."""
+"""MotoMate AI Day 6: LangGraph routing and specialist nodes."""
 
 import csv
 import os
@@ -30,13 +30,13 @@ class AutoMateState(TypedDict, total=False):
 
 
 class IntentResult(BaseModel):
-    """Allowed intent routes for the AutoMate AI graph."""
+    """Allowed intent routes for the MotoMate AI graph."""
     intent: Literal["inventory", "faq", "other"] = Field(
         description=(
-            "inventory = asks about cars for sale, stock, matching vehicles, "
+            "inventory = asks about bikes for sale, stock, matching vehicles, "
             "or current dealer inventory. faq = dealership warranty, policy, "
             "inspection, document or business-process question. other = greeting "
-            "or general automotive question."
+            "or general two-wheeler question."
         )
     )
 
@@ -53,7 +53,7 @@ def classify_node(state: AutoMateState) -> AutoMateState:
     prompt = (
         "Classify the message into exactly one of inventory, faq, other. "
         "Use inventory for live dealer stock searches; faq for dealership policies "
-        "and procedures; other for greetings or general automotive explanations. "
+        "and procedures; other for greetings or general two-wheeler explanations. "
         "Return the structured intent only.\\n\\nMessage: " + question
     )
     try:
@@ -101,17 +101,17 @@ def inventory_node(state: AutoMateState) -> AutoMateState:
         if match:
             budget = int(match.group(1))
 
-    fuel = next((x for x in ["petrol", "diesel", "cng", "electric", "hybrid"] if x in question), "")
+    fuel = next((x for x in ["petrol", "electric"] if x in question), "")
     transmission = next((x for x in ["automatic", "manual"] if x in question), "")
-    body = next((x for x in ["suv", "hatchback", "sedan", "mpv"] if x in question), "")
+    body = next((x for x in ["sports bike", "commuter bike", "cruiser bike", "scooter"] if x in question), "")
 
     specific_terms = [
         word for word in re.findall(r"[a-z0-9]+", question)
         if len(word) > 3 and word not in {
             "find", "show", "available", "under", "below", "with", "from",
-            "cars", "car", "stock", "inventory", "price", "budget", "automatic",
+            "bikes", "bike", "stock", "inventory", "price", "budget", "automatic",
             "manual", "petrol", "diesel", "electric", "vehicle", "vehicles",
-            "hatchback", "sedan", "please", "have", "want"
+            "commuter bike", "cruiser bike", "please", "have", "want"
         }
     ]
 
@@ -129,12 +129,12 @@ def inventory_node(state: AutoMateState) -> AutoMateState:
             continue
         if transmission and transmission not in str(row.get("transmission", "")).lower():
             continue
-        if body and body not in str(row.get("body_type", "")).lower():
+        if body and body not in str(row.get("category", "")).lower():
             continue
 
         searchable = " ".join(
             str(row.get(k, "")) for k in
-            ["make", "model", "variant", "year", "location", "body_type"]
+            ["make", "model", "variant", "year", "location", "category"]
         ).lower()
         if specific_terms and not any(term in searchable for term in specific_terms):
             continue
@@ -154,13 +154,13 @@ def inventory_node(state: AutoMateState) -> AutoMateState:
             f"{row.get('model')} {row.get('variant')} | "
             f"₹{int(float(row.get('asking_price_inr', 0))):,} | "
             f"{row.get('fuel_type')} | {row.get('transmission')} | "
-            f"{row.get('body_type')} | {row.get('location')} | "
+            f"{row.get('category')} | {row.get('location')} | "
             f"Verified: {row.get('last_verified_at')}"
         )
 
     evidence = "\\n".join(lines)
     prompt = (
-        "You are AutoMate AI's inventory specialist. Answer only from these "
+        "You are MotoMate AI's inventory specialist. Answer only from these "
         "inventory rows. Never invent stock or details. Ask staff to reconfirm "
         "availability before a visit.\\n\\nCustomer request: "
         + state.get("message", "") + "\\n\\nInventory rows:\\n" + evidence
@@ -184,7 +184,7 @@ DEALERSHIP_FAQ = [
 def faq_node(state: AutoMateState) -> AutoMateState:
     """Answer dealership policy questions using approved reference facts."""
     prompt = (
-        "You are AutoMate AI's dealership FAQ specialist. Answer only from these "
+        "You are MotoMate AI's dealership FAQ specialist. Answer only from these "
         "reference facts. If they do not answer the question, say the information "
         "is not in the available FAQ and ask the user to check with staff. Never "
         "invent policy or legal requirements. Respond only in English.\\n\\n"
@@ -196,10 +196,10 @@ def faq_node(state: AutoMateState) -> AutoMateState:
 
 
 def other_node(state: AutoMateState) -> AutoMateState:
-    """Handle greetings and general automotive questions."""
+    """Handle greetings and general two-wheeler questions."""
     prompt = (
-        "You are AutoMate AI, an English-only automotive assistant. Respond to "
-        "greetings and general automotive questions. Do not claim live stock, "
+        "You are MotoMate AI, an English-only two-wheeler assistant. Respond to "
+        "greetings and general two-wheeler questions. Do not claim live stock, "
         "dealer CRM, or external service access. Do not invent current prices, "
         "availability, mileage, ratings, warranty, or legal requirements. "
         "Be concise and neutral.\\n\\nUser: " + state.get("message", "")
@@ -243,13 +243,13 @@ def chat(message: str) -> dict:
 
 
 def run_chat() -> None:
-    """Run the interactive AutoMate AI graph."""
-    print("AutoMate AI — LangGraph Dealership Assistant")
+    """Run the interactive MotoMate AI graph."""
+    print("MotoMate AI — LangGraph Dealership Assistant")
     print("Routes: inventory, faq, other. Type exit to stop.")
     while True:
         message = input("\\nYou: ").strip()
         if message.lower() in {"exit", "quit", "bye"}:
-            print("AutoMate AI: Goodbye.")
+            print("MotoMate AI: Goodbye.")
             break
         try:
             result = chat(message)
@@ -260,9 +260,9 @@ def run_chat() -> None:
         except Exception as error:
             detail = str(error).lower()
             if "429" in detail or "rate limit" in detail:
-                print("AutoMate AI: Rate limit reached. Wait and try again.")
+                print("MotoMate AI: Rate limit reached. Wait and try again.")
             else:
-                print(f"AutoMate AI: Request failed ({type(error).__name__}). Check your API key and model.")
+                print(f"MotoMate AI: Request failed ({type(error).__name__}). Check your API key and model.")
 
 
 if __name__ == "__main__":

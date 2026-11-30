@@ -1,34 +1,21 @@
-# Day 1 - Drive Ready OPC
+# Day 1 - MotoMate AI
 
 ## About
-This is my Day 1 task for the Drive Ready OPC initiative.
-
-In this task, I learned how LLMs work and how to connect to the Groq API using Python.
+Day 1 introduces Large Language Models (LLMs), API connection, system prompts, and prompt-injection awareness through a two-wheeler dealership assistant.
 
 ## What I did
-- Installed the required Python libraries.
-- Connected to the Groq API using an API key.
-- Created a simple bakery assistant.
-- Tested the assistant with customer questions.
-- Tried the Prompt Guard model.
-
-## Requirements
-- Python
-- Jupyter Notebook
-- Groq API Key
+- Connected Python to the Groq API using a securely entered API key.
+- Created MotoMate AI for a bike and scooter dealership.
+- Wrote a system prompt with clear facts and response rules.
+- Tested customer questions about two-wheelers.
+- Explored Prompt Guard as an additional prompt-safety check.
 
 ## How to Run
-1. Download the notebook.
-2. Open it in Jupyter Notebook.
-3. Run the cells one by one.
-4. Enter your Groq API key when asked.
-5. Check the output.
+1. Open `task.ipynb` in Jupyter Notebook or Google Colab.
+2. Install the libraries shown in the first cell.
+3. Set `GROQ_API_KEY` as an environment secret, or enter it when prompted.
+4. Run the cells from top to bottom.
+5. Ask the sample two-wheeler enquiry.
 
-## Files
-- `Day1_Task.ipynb` - Python notebook for the Day 1 task.
-
-## Tools Used
-- Python
-- Jupyter Notebook
-- Groq API
-- LangChain
+## Tools
+Python, Jupyter Notebook, Groq API, LangChain.

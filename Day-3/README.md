@@ -3,10 +3,10 @@
 ## About
 This is my Day 3 task for the Drive Ready OPC initiative.
 
-I worked on AutoMate AI, a basic assistant for used-car dealerships. It can understand customer enquiries, remember recent chat messages, and help prepare replies for customers.
+I worked on MotoMate AI, a basic assistant for used-bike dealerships. It can understand customer enquiries, remember recent chat messages, and help prepare replies for customers.
 
 ## What I did
-- Set up AutoMate AI using a language model.
+- Set up MotoMate AI using a language model.
 - Added a conversation memory feature.
 - Tested whether the assistant can remember details shared earlier.
 - Added a CSV file with sample questions.

@@ -1,4 +1,4 @@
-"""AutoMate AI Day 4 — Dealership tools with Google Sheets."""
+"""MotoMate AI Day 4 — Dealership tools with Google Sheets."""
 
 import os
 import re
@@ -15,7 +15,7 @@ from langchain_groq import ChatGroq
 from pydantic import BaseModel, Field, ValidationError
 
 MODEL_ID = "openai/gpt-oss-20b"
-SPREADSHEET_NAME = "AutoMate AI - Dealership CRM"
+SPREADSHEET_NAME = "MotoMate AI - Dealership CRM"
 MAX_HISTORY_TURNS = 8
 MAX_RETRIES = 3
 
@@ -57,7 +57,7 @@ def get_or_create_worksheet(book, title, headers):
 
 INVENTORY_HEADERS = [
     "vehicle_id", "make", "model", "variant", "year", "asking_price_inr",
-    "fuel_type", "transmission", "odometer_km", "location", "status",
+    "fuel_type", "transmission", "category", "odometer_km", "location", "status",
     "last_verified_at"
 ]
 LEAD_HEADERS = [
@@ -72,7 +72,7 @@ inventory_sheet = get_or_create_worksheet(
 )
 leads_sheet = get_or_create_worksheet(spreadsheet, "Leads", LEAD_HEADERS)
 
-print("AutoMate AI workbook:", spreadsheet.url)
+print("MotoMate AI workbook:", spreadsheet.url)
 print("Add real, dealership-authorised stock rows to the Inventory worksheet.")
 
 
@@ -97,6 +97,7 @@ def search_inventory(
     max_price_inr: Optional[int] = None,
     fuel_type: str = "",
     transmission: str = "",
+    category: str = "",
     location: str = "",
     max_results: int = 5,
 ) -> str:
@@ -131,13 +132,15 @@ def search_inventory(
                 continue
             searchable = " ".join(
                 str(row.get(k, "")) for k in
-                ("make", "model", "variant", "year", "location")
+                ("make", "model", "variant", "year", "category", "location")
             ).lower()
             if terms and not all(term in searchable for term in terms):
                 continue
             if fuel_type and fuel_type.lower() not in str(row.get("fuel_type", "")).lower():
                 continue
             if transmission and transmission.lower() not in str(row.get("transmission", "")).lower():
+                continue
+            if category and category.lower() not in str(row.get("category", "")).lower():
                 continue
             if location and location.lower() not in str(row.get("location", "")).lower():
                 continue
@@ -269,7 +272,7 @@ def save_qualified_lead(
 
 
 SYSTEM_PROMPT = """
-You are AutoMate AI, the AI sales and operations co-pilot for an independent used-car dealership.
+You are MotoMate AI, the AI sales and operations co-pilot for an independent used-bike dealership.
 
 ROLE
 Help staff and buyers understand vehicle enquiries, find matching inventory,
@@ -310,7 +313,7 @@ agent = create_agent(
     system_prompt=SYSTEM_PROMPT,
 )
 
-print("AutoMate AI agent ready.")
+print("MotoMate AI agent ready.")
 print("Tools: search_inventory, calculate_vehicle_emi, save_qualified_lead")
 print("Spreadsheet:", spreadsheet.url)
 
@@ -339,18 +342,18 @@ def ask_automate(question: str) -> str:
 
 
 def run_chat():
-    """Start a command-line conversation with AutoMate AI."""
+    """Start a command-line conversation with MotoMate AI."""
     print("\nAutoMate AI — Dealership Sales & Operations Co-Pilot")
     print("Type exit to stop or reset to clear memory.")
     print("Google Sheet:", spreadsheet.url)
     while True:
         question = input("\nYou: ").strip()
         if question.lower() in {"exit", "quit", "bye"}:
-            print("AutoMate AI: Goodbye.")
+            print("MotoMate AI: Goodbye.")
             break
         if question.lower() == "reset":
             history.clear()
-            print("AutoMate AI: Memory cleared.")
+            print("MotoMate AI: Memory cleared.")
             continue
         try:
             print("\nAutoMate AI:", ask_automate(question))
@@ -358,12 +361,12 @@ def run_chat():
             text = str(error).lower()
             if "429" in text or "rate limit" in text:
                 print(
-                    "AutoMate AI: API rate limit reached. Please wait and retry. "
+                    "MotoMate AI: API rate limit reached. Please wait and retry. "
                     "Use your own API key and check the provider's current limits."
                 )
             else:
                 print(
-                    f"AutoMate AI: Request failed ({type(error).__name__}). "
+                    f"MotoMate AI: Request failed ({type(error).__name__}). "
                     "Check Groq access, Google authorisation, and spreadsheet access."
                 )
                 print(str(error)[:400])

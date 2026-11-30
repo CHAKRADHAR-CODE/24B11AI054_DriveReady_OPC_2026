@@ -3,13 +3,13 @@
 ## About
 This is my Day 6 task for the Drive Ready OPC initiative.
 
-In this task, I improved AutoMate AI by using LangGraph to send customer messages to the correct specialist. It has separate routes for vehicle inventory, dealership FAQs, and general automotive questions.
+In this task, I improved MotoMate AI by using LangGraph to send customer messages to the correct specialist. It has separate routes for vehicle inventory, dealership FAQs, and general two-wheeler questions.
 
 ## What I did
 - Created a message classifier to identify the customer's request.
 - Added an inventory specialist to search the dealership CSV file.
 - Added an FAQ specialist to answer dealership policy questions.
-- Added a general assistant for greetings and automotive questions.
+- Added a general assistant for greetings and two-wheeler questions.
 - Used LangGraph to connect the classifier and specialist nodes.
 - Added a chat function and an interactive chat option.
 
@@ -39,7 +39,7 @@ In this task, I improved AutoMate AI by using LangGraph to send customer message
 3. The specialist prepares a reply and returns the result.
 
 ## Inventory CSV
-Add dealership vehicle records to `inventory_template.csv` using its existing column headings. The assistant searches only vehicles whose status is `AVAILABLE`. It can filter by budget, fuel type, transmission, body type, and vehicle details.
+Add dealership vehicle records to `inventory_template.csv` using its existing column headings. The assistant searches only vehicles whose status is `AVAILABLE`. It can filter by budget, fuel type, transmission, category, and vehicle details.
 
 The uploaded CSV is only a blank template. Add current vehicle records before expecting inventory search results.
 

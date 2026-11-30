@@ -3,10 +3,10 @@
 ## About
 This is my Day 5 task for the Drive Ready OPC initiative.
 
-In this task, I added document search and separate chat memory to AutoMate AI. It can read dealership PDF documents and use the information in them to answer questions.
+In this task, I added document search and separate chat memory to MotoMate AI. It can read dealership PDF documents and use the information in them to answer questions.
 
 ## What I did
-- Connected AutoMate AI to the Groq API.
+- Connected MotoMate AI to the Groq API.
 - Uploaded dealership PDF documents.
 - Read the PDF files and split their text into smaller parts.
 - Converted the text into embeddings and stored them in Chroma.

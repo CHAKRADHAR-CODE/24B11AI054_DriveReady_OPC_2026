@@ -3,7 +3,7 @@
 ## About
 This is my Day 4 task for the Drive Ready OPC initiative.
 
-In this task, I connected AutoMate AI to Google Sheets. The assistant can search the dealership's vehicle inventory, calculate an estimated loan EMI, and save customer enquiries as leads.
+In this task, I connected MotoMate AI to Google Sheets. The assistant can search the dealership's vehicle inventory, calculate an estimated loan EMI, and save customer enquiries as leads.
 
 ## What I did
 - Connected Google Sheets with Python.
@@ -12,7 +12,7 @@ In this task, I connected AutoMate AI to Google Sheets. The assistant can search
 - Added a tool to search available vehicles.
 - Added a tool to calculate monthly loan EMI.
 - Added a tool to save a customer lead after getting permission.
-- Added a chat feature to interact with AutoMate AI.
+- Added a chat feature to interact with MotoMate AI.
 
 ## Requirements
 - Google Colab
@@ -25,9 +25,9 @@ In this task, I connected AutoMate AI to Google Sheets. The assistant can search
 2. Add `GROQ_API_KEY` in Colab Secrets and enable notebook access.
 3. Run the code.
 4. Allow Google account access when asked.
-5. The code will create or open a Google Sheet named `AutoMate AI - Dealership CRM`.
+5. The code will create or open a Google Sheet named `MotoMate AI - Dealership CRM`.
 6. Add dealership vehicle details in the `Inventory` sheet.
-7. Start chatting with AutoMate AI.
+7. Start chatting with MotoMate AI.
 
 ## Google Sheet
 The spreadsheet has two tabs:

@@ -1,4 +1,4 @@
-"""AutoMate AI — Day 3 task source code.
+"""MotoMate AI — Day 3 task source code.
 
 This script follows the Drive Ready OPC Day 3 learning task.
 It is designed to run in Google Colab; configure the required API key
@@ -51,7 +51,7 @@ else:
 print(f"Provider configured: {MODEL_PROVIDER}")
 
 AUTOMATE_SYSTEM = """
-You are AutoMate AI, an English-only AI sales and operations assistant for independent used-car dealerships.
+You are MotoMate AI, an English-only AI sales and operations assistant for independent used-bike dealerships.
 
 GOAL
 Help dealership staff understand customer enquiries, qualify buyer requirements, draft helpful responses, and think through lead-management workflows.
@@ -68,7 +68,7 @@ FACTS AND CURRENT LIMITATIONS
 RULES
 - Never invent stock availability, asking price, vehicle condition, mileage, ownership, accident history, service history, loan approval, or legal status.
 - When asked about a specific vehicle in stock, explain that the live dealership inventory is not connected and ask staff to verify the approved inventory record.
-- For customer enquiries, identify useful fields such as budget, preferred make/model, body type, fuel, transmission, location, purchase timeline, and contact preference.
+- For customer enquiries, identify useful fields such as budget, preferred make/model, category, fuel, transmission, location, purchase timeline, and contact preference.
 - Ask concise follow-up questions when required details are missing.
 - You may draft a customer reply or follow-up message, but clearly label it as a draft. Never claim that you sent it.
 - You may explain how a lead or stock update should be recorded, but never claim that you changed an external record.
@@ -83,7 +83,7 @@ FORMAT
 - Use clear headings or short bullet lists when useful.
 """
 
-print("AutoMate AI instructions are ready.")
+print("MotoMate AI instructions are ready.")
 
 agent = create_agent(
     model=model,
@@ -91,11 +91,11 @@ agent = create_agent(
     system_prompt=AUTOMATE_SYSTEM,
 )
 
-print("AutoMate AI basic agent created.")
+print("MotoMate AI basic agent created.")
 
 first_result = agent.invoke({
     "messages": [
-        {"role": "user", "content": "I am a first-time car buyer. What information do you need before recommending a car?"}
+        {"role": "user", "content": "I am a first-time bike buyer. What information do you need before recommending a bike?"}
     ]
 })
 
@@ -106,7 +106,7 @@ MAX_TURNS = 8
 conversation_history = []
 
 def ask_automate(question: str) -> str:
-    """Ask AutoMate AI and retain up to eight recent question/answer turns."""
+    """Ask MotoMate AI and retain up to eight recent question/answer turns."""
     if not isinstance(question, str) or not question.strip():
         raise ValueError("Please enter a non-empty question.")
 
@@ -120,7 +120,7 @@ def ask_automate(question: str) -> str:
     return answer
 
 def reset_memory() -> None:
-    """Clear AutoMate AI's current-session conversation history."""
+    """Clear MotoMate AI's current-session conversation history."""
     conversation_history.clear()
     print("Conversation memory cleared.")
 
@@ -192,13 +192,13 @@ for _, row in results_df.iterrows():
     if row["error"]:
         print("Error:", row["error"])
 
-print("🚗 AutoMate AI — Day 3 Basic Agent")
-print("English-only automotive assistant. No external tools connected yet.")
+print("🚗 MotoMate AI — Day 3 Basic Agent")
+print("English-only two-wheeler assistant. No external tools connected yet.")
 
 while True:
     user_input = input("You: ").strip()
     if user_input.lower() in {"exit", "quit", "bye"}:
-        print("AutoMate AI: Thanks for chatting. Drive safe!")
+        print("MotoMate AI: Thanks for chatting. Ride safe!")
         break
     if user_input.lower() == "reset":
         reset_memory()
