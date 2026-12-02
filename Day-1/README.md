@@ -2,10 +2,10 @@
 
 **Goal:** build the first conversational assistant for RentVerse, an AI-powered multi-category rental platform.
 
-## What the platform rents
+## Rental categories
 Bikes, cars, scooters, commercial vehicles, and other rental items. The assistant should understand Telugu, English, and Hindi and help customers explain what they need.
 
-## What you learn today
+## What you learn
 - Connect to Groq using LangChain.
 - Write a clear system prompt for RentVerse.
 - Match the customer's language.
@@ -20,6 +20,3 @@ Bikes, cars, scooters, commercial vehicles, and other rental items. The assistan
 
 **Scope:** Day 1 is only a conversational prototype. It does not access live inventory, confirm availability, create bookings, process payments, send email, or connect Telegram/Instagram/web channels. Do not invent a price or claim that a booking is confirmed.
 
-## Files
-- `task.ipynb` — step-by-step Google Colab notebook.
-- `task.py` — same exercise as a local Python script.
