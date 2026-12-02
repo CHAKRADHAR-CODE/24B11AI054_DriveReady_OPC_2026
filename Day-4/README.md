@@ -1,49 +1,13 @@
-# Day 4 - Drive Ready OPC
+# Day 4 — MongoDB Rental Catalogue and Booking API
 
-## About
-This is my Day 4 task for the Drive Ready OPC initiative.
+Day 4 introduces the central MongoDB data model and reusable business rules. Run the full API from the repository root using `uvicorn app.main:app --reload`.
 
-In this task, I connected MotoMate AI to Google Sheets. The assistant can search the dealership's vehicle inventory, calculate an estimated loan EMI, and save customer enquiries as leads.
+Collections:
+- `categories`: dynamic owner-managed categories.
+- `rental_items`: item ID, category, city, daily rate, quantity, attributes and active status.
+- `bookings`: requested rental window, quantity, customer, payment preference and booking/payment status.
+- `customers`: reserved for minimal customer profiles in a later iteration.
 
-## What I did
-- Connected Google Sheets with Python.
-- Created an Inventory sheet to store vehicle details.
-- Created a Leads sheet to store customer enquiries.
-- Added a tool to search available vehicles.
-- Added a tool to calculate monthly loan EMI.
-- Added a tool to save a customer lead after getting permission.
-- Added a chat feature to interact with MotoMate AI.
+Endpoints: `GET /categories`, `POST /categories`, `POST /items`, `GET /items`, `POST /availability`, `POST /quote`, `POST /bookings`, `GET /bookings/{booking_id}`.
 
-## Requirements
-- Google Colab
-- Groq API key
-- Google account
-- Access to Google Sheets
-
-## How to Run
-1. Open the code in Google Colab.
-2. Add `GROQ_API_KEY` in Colab Secrets and enable notebook access.
-3. Run the code.
-4. Allow Google account access when asked.
-5. The code will create or open a Google Sheet named `MotoMate AI - Dealership CRM`.
-6. Add dealership vehicle details in the `Inventory` sheet.
-7. Start chatting with MotoMate AI.
-
-## Google Sheet
-The spreadsheet has two tabs:
-- `Inventory` - Stores vehicle details such as model, price, fuel type, transmission and availability.
-- `Leads` - Stores customer enquiries after the customer gives permission.
-
-## Important Notes
-- Only vehicles marked `AVAILABLE` in the Inventory sheet will appear in search results.
-- The EMI is only an estimate. Check the final loan details with the lender.
-- A customer enquiry is saved only after the customer agrees.
-- This project does not send WhatsApp messages, emails, or bookings.
-
-## Tools Used
-- Python
-- Google Colab
-- Google Sheets
-- Groq API
-- LangChain
-- gspread
+A booking is saved as `PENDING_OWNER`. Online payment is not marked paid until a verified payment-provider callback exists. SMTP owner email is optional and requires configuration.
