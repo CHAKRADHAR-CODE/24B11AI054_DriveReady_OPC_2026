@@ -1,30 +1,18 @@
-from datetime import date
-from pathlib import Path
-import logging
+"""Day 8: parse provider payloads into the shared message format."""
+from agents import IncomingMessage
 
-from pydantic import BaseModel, Field
-from typing import Literal
+def telegram_event(update:dict)->IncomingMessage:
+    msg=update.get("message") or update.get("edited_message") or {}
+    sender=msg.get("from") or {}; chat=msg.get("chat") or {}
+    return IncomingMessage("telegram",str(chat.get("id") or sender.get("id") or ""),str(msg.get("text") or ""))
 
-ROOT = Path(__file__).resolve().parent
-DATA = ROOT / "local"
-RATES = {"swift": 2100, "grand i10": 2350, "ertiga": 3200}
-log = logging.getLogger("rental.team")
+def instagram_events(payload:dict)->list[IncomingMessage]:
+    events=[]
+    for entry in payload.get("entry",[]):
+        for item in entry.get("messaging",[]):
+            sender=item.get("sender") or {}; msg=item.get("message") or {}
+            if msg.get("text"): events.append(IncomingMessage("instagram",str(sender.get("id","")),str(msg["text"])))
+    return events
 
-
-class Rental(BaseModel):
-    name: str = Field(min_length=1)
-    car: Literal["swift", "grand i10", "ertiga"]
-    pickup: date
-    days: int = Field(gt=0)
-
-
-def save_invoice(directory, number, rental):
-    import chromadb
-    invoice = (f"Demo invoice {number}: {rental.name}, {rental.car}, pickup {rental.pickup}, "
-               f"{rental.days} day(s) x INR {RATES[rental.car]} = INR {rental.days * RATES[rental.car]}.")
-    records = chromadb.PersistentClient(path=str(directory)).get_or_create_collection(
-        "rental_invoices", embedding_function=None)
-    # Invoices are retrieved by request ID. No semantic search or model download is needed.
-    records.upsert(ids=[number], documents=[invoice], embeddings=[[1.0]],
-                   metadatas=[{"car": rental.car, "days": rental.days}])
-    return invoice
+def website_event(payload:dict)->IncomingMessage:
+    return IncomingMessage("website",str(payload.get("sender_id","")),str(payload.get("text","")))

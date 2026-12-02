@@ -1,15 +1,13 @@
-"""Verify the Day 7 Python environment and local Groq configuration."""
-
+"""Check RentVerse configuration without displaying secret values."""
 import os
-import sys
 from pathlib import Path
 
-from dotenv import load_dotenv
-from openai import OpenAI  # Importing the SDK is part of the setup check.
-
-
-if __name__ == "__main__":
-    print("Python location:", sys.executable)
-    print("Package imports worked!")
-    load_dotenv(Path(__file__).with_name(".env"))
-    print("Groq key loaded." if os.getenv("GROQ_API_KEY") else "Groq key is missing.")
+def main():
+    print("RentVerse Day 7 configuration")
+    for key,desc in {"GROQ_API_KEY":"AI model access","MONGODB_URI":"MongoDB database"}.items():
+        print(("OK" if os.getenv(key) else "MISSING")+f" - {key}: {desc}")
+    for key,desc in {"OWNER_EMAIL":"Owner booking notification recipient","SMTP_HOST":"Email server","SMTP_USER":"Email account","SMTP_PASSWORD":"Email credential"}.items():
+        print(("SET" if os.getenv(key) else "OPTIONAL")+f" - {key}: {desc}")
+    print(".env file found" if Path(".env").exists() else "Create .env using .env.example")
+    print("Secret values are never printed.")
+if __name__=="__main__": main()

@@ -1,22 +1,23 @@
-# Day 1 — RentVerse AI: Multilingual Rental Assistant
+# Day 1 — RentVerse: Multilingual Rental Assistant
 
-**Goal:** build the first conversational assistant for RentVerse, an AI-powered multi-category rental platform.
+## Objective
+Create the first AI assistant for RentVerse, a platform that rents **bikes, cars, scooters, commercial vehicles, and other rental items**.
 
-## Rental categories
-Bikes, cars, scooters, commercial vehicles, and other rental items. The assistant should understand Telugu, English, and Hindi and help customers explain what they need.
+## What you will learn
+- Connect a language model using LangChain and Groq.
+- Write a system prompt for a rental assistant.
+- Respond in Telugu, English, or Hindi.
+- Keep short-term conversation memory.
+- Store API keys safely using Colab Secrets.
 
-## What you learn
-- Connect to Groq using LangChain.
-- Write a clear system prompt for RentVerse.
-- Match the customer's language.
-- Keep short-term conversation history.
-- Protect API keys using Google Colab Secrets.
-
-## Run
+## Run the notebook
 1. Open `task.ipynb` in Google Colab.
-2. Add `GROQ_API_KEY` in Colab Secrets and enable notebook access.
-3. Run every cell from top to bottom.
-4. Ask for a rental item in English, Telugu, and Hindi.
+2. Add `GROQ_API_KEY` under Colab Secrets and allow notebook access.
+3. Run all cells in order.
+4. Test with messages in Telugu, English, and Hindi.
 
-**Scope:** Day 1 is only a conversational prototype. It does not access live inventory, confirm availability, create bookings, process payments, send email, or connect Telegram/Instagram/web channels. Do not invent a price or claim that a booking is confirmed.
+## Example
+Customer: "I need a scooter in Rajahmundry for two days."
+Assistant: asks for any missing pickup/return time and budget details.
 
+**Important:** this is a conversation-only prototype. It is not connected to real inventory, live prices, availability, bookings, payments, Telegram, Instagram, website, or email. It must not invent stock or claim a booking is confirmed.

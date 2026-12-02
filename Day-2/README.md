@@ -1,19 +1,22 @@
-# Day 2 — Rental Intent Classification and Structured Enquiry
+# Day 2 — Rental Intent Classification and Data Extraction
 
-**Goal:** understand what the RentVerse customer wants and convert the message into validated data.
+## Objective
+Convert a natural-language message into structured rental information.
 
-## Intents
-`search`, `availability`, `pricing`, `booking`, `modification`, `cancellation`, and `general`.
+## Supported intents
+- `search` — find rental listings
+- `availability` — check dates and quantity
+- `pricing` — request a quote
+- `booking` — reserve an item
+- `modification` — change a booking
+- `cancellation` — cancel a booking
+- `general` — ask a platform question
 
-## Extracted fields
-Category, item description, pickup city, pickup date/time, return date/time, quantity, daily budget, language, and missing information.
-
-Supported categories are bikes, cars, scooters, commercial vehicles, and other rental items.
+## Fields to extract
+Category, item description, pickup city, pickup date/time, return date/time, quantity, daily budget, preferred language, and missing details.
 
 ## Run
-1. Install packages from the repository `requirements.txt`.
-2. Set `GROQ_API_KEY` as an environment variable.
-3. Run `python Day-2/task.py`.
-4. Enter a natural-language rental enquiry. Type `exit` to stop.
+Set `GROQ_API_KEY`, install the repository requirements, then run:
+`python Day-2/task.py`
 
-**Safety rule:** never guess dates, prices, stock, or customer details. This day only extracts enquiry data; it does not create bookings or accept payments.
+Type `exit` to stop. Unknown values must remain empty; the model must not guess dates, rates, or customer details.

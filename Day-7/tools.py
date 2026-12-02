@@ -1,25 +1,28 @@
-import csv
-from datetime import date
-from pathlib import Path
+"""Day 7: reusable MongoDB rental business tools."""
+from datetime import timezone
 
-DAILY_RATES = {"swift": 2100, "grand i10": 2350, "ertiga": 3200}
-REQUESTS = Path(__file__).parent / "data" / "approved_requests.csv"
+def search_rentals(db,category=None,city=None,max_daily_rate_inr=None):
+    q={"active":True}
+    if category: q["category_slug"]=category
+    if city: q["city"]={"$regex":f"^{city}$","$options":"i"}
+    if max_daily_rate_inr is not None: q["daily_rate_inr"]={"$lte":float(max_daily_rate_inr)}
+    return list(db.rental_items.find(q,{"_id":0}).limit(100))
 
+def check_availability(db,item_id,pickup_at,return_at,quantity=1):
+    if pickup_at.tzinfo is None or return_at.tzinfo is None or return_at<=pickup_at: raise ValueError("Provide a valid timezone-aware rental period.")
+    item=db.rental_items.find_one({"item_id":item_id,"active":True})
+    if not item: return {"available":False,"remaining":0}
+    rows=db.bookings.find({"item_id":item_id,"status":"CONFIRMED","pickup_at":{"$lt":return_at.astimezone(timezone.utc)},"return_at":{"$gt":pickup_at.astimezone(timezone.utc)}})
+    used=sum(int(x.get("quantity",1)) for x in rows); remaining=max(0,int(item["quantity_total"])-used)
+    return {"available":remaining>=quantity,"remaining":remaining,"requested":quantity}
 
-def parse_request(message):
-    name, car, days, day = (part.strip() for part in message.split(","))
-    car = car.lower()
-    days = int(days)
-    if not name or car not in DAILY_RATES or days < 1:
-        raise ValueError("Check customer, car model and days.")
-    return dict(name=name, car=car, days=days,
-                date=date.fromisoformat(day).isoformat(), total=days * DAILY_RATES[car])
+def calculate_quote(daily_rate_inr,days,quantity=1):
+    if daily_rate_inr<0 or days<1 or quantity<1: raise ValueError("Invalid quote inputs.")
+    return {"daily_rate_inr":daily_rate_inr,"days":days,"quantity":quantity,"total_inr":round(daily_rate_inr*days*quantity,2)}
 
-
-def save_request(request):
-    REQUESTS.parent.mkdir(exist_ok=True)
-    with REQUESTS.open("a+", newline="", encoding="utf-8") as output:
-        writer = csv.DictWriter(output, fieldnames=list(request))
-        if output.tell() == 0:
-            writer.writeheader()
-        writer.writerow(request)
+def create_confirmed_booking(db,document,consent):
+    if consent is not True: raise ValueError("Explicit customer consent is required.")
+    # Add atomic inventory transaction/hold before production use.
+    document["status"]="CONFIRMED"; document.setdefault("payment_status","UNPAID")
+    result=db.bookings.insert_one(document); document["_id"]=str(result.inserted_id)
+    return document

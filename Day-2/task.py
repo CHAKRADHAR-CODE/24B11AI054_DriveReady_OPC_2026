@@ -1,10 +1,8 @@
-"""Day 2: classify customer intent and extract structured rental requirements."""
+"""Day 2: classify intent and extract structured RentVerse rental enquiries."""
 import os
 from typing import Literal
 from pydantic import BaseModel, Field
 from langchain_groq import ChatGroq
-
-MODEL = os.getenv("GROQ_MODEL", "openai/gpt-oss-120b")
 
 class RentalEnquiry(BaseModel):
     intent: Literal["search", "availability", "pricing", "booking", "modification", "cancellation", "general"]
@@ -18,31 +16,25 @@ class RentalEnquiry(BaseModel):
     language: Literal["Telugu", "English", "Hindi", "Other"] = "Other"
     missing_information: list[str] = Field(default_factory=list)
 
-def build_extractor():
+def extract_enquiry(message: str) -> RentalEnquiry:
     if not os.getenv("GROQ_API_KEY"):
         raise RuntimeError("Set GROQ_API_KEY before running Day 2.")
-    llm = ChatGroq(model=MODEL, temperature=0)
-    return llm.with_structured_output(RentalEnquiry)
-
-def extract_enquiry(message: str) -> RentalEnquiry:
     if not message.strip():
-        raise ValueError("Enter a customer message.")
-    extractor = build_extractor()
-    instruction = (
-        "Extract the customer's rental enquiry into the schema. Categories: bikes, cars, "
-        "scooters, commercial_vehicles, other. Understand Telugu, English, and Hindi. "
-        "Do not invent unknown values. Add every missing booking detail to missing_information. "
-        "Message: " + message
-    )
-    return extractor.invoke(instruction)
+        raise ValueError("Message cannot be empty.")
+    llm = ChatGroq(model=os.getenv("GROQ_MODEL", "openai/gpt-oss-120b"), temperature=0)
+    extractor = llm.with_structured_output(RentalEnquiry)
+    prompt = ("Extract this RentVerse enquiry. Supported categories: bikes, cars, scooters, "
+              "commercial_vehicles, other. Understand Telugu, English, and Hindi. Do not infer "
+              "missing values. List missing details needed for a booking. Customer message: " + message)
+    return extractor.invoke(prompt)
 
 if __name__ == "__main__":
-    print("RentVerse Day 2 — Intent and Rental Enquiry Extractor")
+    print("RentVerse Day 2 — type exit to stop")
     while True:
         message = input("\nCustomer: ").strip()
         if message.lower() in {"exit", "quit"}:
             break
         try:
             print(extract_enquiry(message).model_dump_json(indent=2))
-        except Exception as error:
-            print(f"Extraction failed: {type(error).__name__}: {error}")
+        except Exception as exc:
+            print(f"Could not extract enquiry: {type(exc).__name__}: {exc}")

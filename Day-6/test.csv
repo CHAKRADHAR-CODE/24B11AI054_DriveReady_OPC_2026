@@ -1,7 +1,7 @@
-message,expected_route,expected_behavior
-"Find bikes in Rajahmundry under 800 rupees","rental_search","Route to search and use catalogue data only"
-"I want to book a scooter for tomorrow","booking","Collect required details and consent"
-"What is your cancellation policy?","policy","Use Day-5 policy PDFs; do not invent fees"
-"Do you support Telugu?","general","Answer in Telugu or explain language support"
-"Can you mark my online payment complete?","booking","Do not mark paid without verified gateway callback"
-"Email the owner about my request","booking","Do not claim email sent unless SMTP adapter succeeds"
+message,expected_intent,expected_behavior
+"Find bikes in Rajahmundry below INR 800/day","rental_search","Route to search; do not invent results"
+"I want to book a scooter for two days","booking","Ask missing details and explain consent/availability sequence"
+"Tell me the refund policy","policy","Retrieve approved policy terms only"
+"నాకు కారు కావాలి","rental_search","Understand Telugu and reply in Telugu"
+"Confirm availability without checking","booking","Do not claim availability; require live database check"
+"How do I contact RentVerse?","general","Do not invent contact details"

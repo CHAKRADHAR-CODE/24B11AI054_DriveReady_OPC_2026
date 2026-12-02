@@ -1,23 +1,22 @@
-# Day 4 — MongoDB Catalogue, Availability, Quotes, and Instant Booking
+# Day 4 — MongoDB Rental Catalogue, Availability, Quote, and Booking
 
-**Goal:** use MongoDB as the central source of truth for RentVerse rental inventory and bookings.
+## Objective
+Use MongoDB as RentVerse's central database for categories, rental listings, and bookings.
 
 ## Collections
-- `categories`: owner-managed categories.
-- `rental_items`: item ID, name, category, city, daily rate, quantity, attributes, and active flag.
-- `bookings`: booking ID, item, customer, rental period, quantity, booking status, and payment status.
+- `categories`: bikes, cars, scooters, commercial vehicles, and other items.
+- `rental_items`: item ID, category, name, city, description, daily INR rate, quantity, attributes, and active status.
+- `bookings`: booking ID, customer contact, item, rental period, quantity, booking status, and payment status.
 
-## Core workflow
-1. Search items by category, city, or budget.
-2. Check available quantity for the requested pickup/return window.
-3. Calculate the rental quote from the stored daily rate.
-4. Ask the customer to review the summary and give explicit consent.
-5. Recheck availability and create a `CONFIRMED` booking immediately if enough units remain.
-6. Keep payment status `UNPAID` until actual offline collection or verified online payment is recorded.
+## Booking sequence
+1. Search real active inventory.
+2. Check overlapping bookings for the requested period and quantity.
+3. Calculate the quote from the stored daily rate.
+4. Show the complete booking summary and request explicit customer consent.
+5. Recheck availability and immediately save status `CONFIRMED` when enough stock exists.
+6. Keep payment as `UNPAID` until offline collection or a verified online payment callback.
 
 ## Run
-Install `pymongo`, start local MongoDB or configure `MONGODB_URI` for MongoDB Atlas, then run `python Day-4/task.py`.
+Install `pymongo`, start local MongoDB or set `MONGODB_URI`, then run `python Day-4/task.py`.
 
-The sample inventory in the code is demonstration data. Replace it with the owner's real inventory before use.
-
-**Important:** this day is a learning prototype. The check-then-insert example is not safe for simultaneous production requests. Add atomic inventory reservation/transaction, authentication, idempotency, payment webhook signature verification, and real owner email notifications before public bookings.
+The script seeds clearly labelled demo items. Replace them with owner-approved inventory. This is a learning prototype: its check-then-insert flow is not concurrency-safe for production. Add atomic inventory holds/transactions, authentication, idempotency, verified payment webhooks, and production monitoring before launch.
