@@ -1,9 +1,18 @@
-# Day 5 — Rental Policy RAG
+# Day 5 — Rental Policy Knowledge Base (RAG)
 
-Build a retrieval-augmented generation (RAG) assistant over owner-approved PDF documents such as rental terms, cancellation/refund policies, deposits, pickup/return instructions, and damage reporting.
+**Goal:** let RentVerse answer policy questions using owner-approved documents rather than guessing.
 
-The planned pipeline is: PDF loader → text splitter → Hugging Face embeddings → Chroma vector store → relevant document retrieval → answer with filename/page references.
+## Documents to index
+Rental terms, deposit rules, cancellation/refund conditions, pickup/return instructions, late-return rules, damage reporting, and category-specific conditions.
 
-Do not upload customer identity documents, payment information, or private records. If the documents do not support an answer, say that the policy is not available rather than inventing a fee or legal requirement.
+## Pipeline
+PDF Loader → Text Splitter → Hugging Face Embeddings → Chroma Vector Store → Relevant Chunks → Grounded Answer with Source/Page.
 
-Install root requirements, configure `GROQ_API_KEY`, then run `task.py` in a Colab or local environment with PDF access.
+## Run
+1. Create a `rental_policies/` folder in the repository root.
+2. Add only public or owner-approved rental policy PDFs. Do not add customer identity or payment documents.
+3. Install the project's requirements.
+4. Run `python Day-5/task.py`.
+5. Ask a question and inspect the retrieved filename and page details.
+
+The script refuses to run when the folder has no PDF. This starter exercise displays supporting passages; it does not make up policies or create bookings.
