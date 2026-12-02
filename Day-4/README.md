@@ -1,25 +1,23 @@
-# Day 4 — MongoDB Rental Catalogue and Booking
+# Day 4 — MongoDB Catalogue, Availability, Quotes, and Instant Booking
 
-This day connects RentVerse to MongoDB and stores rental categories, inventory items, and bookings.
+**Goal:** use MongoDB as the central source of truth for RentVerse rental inventory and bookings.
 
-## What it covers
-- Five rental categories: bikes, cars, scooters, commercial vehicles, and other items.
-- A central MongoDB database with `categories`, `rental_items`, and `bookings` collections.
-- Search by category and city.
-- Check available quantity for pickup and return dates.
-- Calculate a rental quote from the daily rate.
-- After availability is checked and the customer gives consent, create a booking with status `CONFIRMED` immediately.
-- Keep payment status as `UNPAID` until a real payment is verified. Both online and offline payment modes can be selected.
+## Collections
+- `categories`: owner-managed categories.
+- `rental_items`: item ID, name, category, city, daily rate, quantity, attributes, and active flag.
+- `bookings`: booking ID, item, customer, rental period, quantity, booking status, and payment status.
 
-## Run it
+## Core workflow
+1. Search items by category, city, or budget.
+2. Check available quantity for the requested pickup/return window.
+3. Calculate the rental quote from the stored daily rate.
+4. Ask the customer to review the summary and give explicit consent.
+5. Recheck availability and create a `CONFIRMED` booking immediately if enough units remain.
+6. Keep payment status `UNPAID` until actual offline collection or verified online payment is recorded.
 
-1. Install the MongoDB Python library: `pip install pymongo`.
-2. Start MongoDB locally, or create a MongoDB Atlas database.
-3. If using Atlas, set the `MONGODB_URI` environment variable to your connection string.
-4. From the repository folder, run: `python Day-4/task.py`.
+## Run
+Install `pymongo`, start local MongoDB or configure `MONGODB_URI` for MongoDB Atlas, then run `python Day-4/task.py`.
 
-The script connects to MongoDB and inserts sample categories and rental items. The sample data is only for learning; replace it with the owner's real inventory.
+The sample inventory in the code is demonstration data. Replace it with the owner's real inventory before use.
 
-## Important
-
-This Day-4 exercise is a learning script, not a public booking service. Its availability check followed by insert is not atomic under simultaneous requests. Before real bookings, add an atomic inventory hold or MongoDB transaction, customer authentication, and verified payment webhooks. Never mark an online payment as paid based only on a browser redirect or chat message.
+**Important:** this day is a learning prototype. The check-then-insert example is not safe for simultaneous production requests. Add atomic inventory reservation/transaction, authentication, idempotency, payment webhook signature verification, and real owner email notifications before public bookings.
