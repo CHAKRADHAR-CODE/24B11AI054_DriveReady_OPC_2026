@@ -1,6 +1,0 @@
-item_id,name,category_slug,description,city,daily_rate_inr,quantity_total,active
-RV-BIKE-001,Example commuter bike,bikes,Replace with real listing,Rajahmundry,500,3,true
-RV-CAR-001,Example hatchback,cars,Replace with real listing,Amalapuram,1800,2,true
-RV-SCOOTER-001,Example scooter,scooters,Replace with real listing,Kakinada,450,4,true
-RV-COMM-001,Example commercial vehicle,commercial_vehicles,Replace with real listing,Vijayawada,2500,1,true
-RV-OTHER-001,Example rental equipment,other,Replace with real listing,Rajahmundry,300,2,true
