@@ -9,20 +9,18 @@ from app.notifications import notify_owner_new_request
 
 settings = get_settings()
 app = FastAPI(title=settings.app_name, version="1.0.0",
-              description="Multi-category rental catalogue and booking-request API.")
+              description="Multi-category rental catalogue and instant booking API.")
 
 @app.on_event("startup")
 def startup():
     try:
         ensure_indexes()
     except PyMongoError:
-        # Keep docs accessible during local setup; endpoints report DB errors.
         pass
 
 @app.get("/")
 def root():
-    return {"name": "RentVerse", "status": "running",
-            "docs": "/docs", "categories": "/categories"}
+    return {"name": "RentVerse", "status": "running", "docs": "/docs", "categories": "/categories"}
 
 @app.get("/health")
 def health():
@@ -68,12 +66,9 @@ def add_item(payload: RentalItemCreate):
 def search_items(category: str | None = None, city: str | None = None,
                  max_daily_rate_inr: float | None = Query(default=None, ge=0)):
     query = {"active": True}
-    if category:
-        query["category_slug"] = category.lower()
-    if city:
-        query["city"] = {"$regex": f"^{city}$", "$options": "i"}
-    if max_daily_rate_inr is not None:
-        query["daily_rate_inr"] = {"$lte": max_daily_rate_inr}
+    if category: query["category_slug"] = category.lower()
+    if city: query["city"] = {"$regex": f"^{city}$", "$options": "i"}
+    if max_daily_rate_inr is not None: query["daily_rate_inr"] = {"$lte": max_daily_rate_inr}
     try:
         return list(get_db().rental_items.find(query, {"_id": 0}).limit(100))
     except PyMongoError:
@@ -83,23 +78,19 @@ def search_items(category: str | None = None, city: str | None = None,
 def check_availability(payload: AvailabilityRequest, item_id: str):
     db = get_db()
     item = db.rental_items.find_one({"item_id": item_id, "active": True})
-    if not item:
-        raise HTTPException(status_code=404, detail="Rental item not found.")
+    if not item: raise HTTPException(status_code=404, detail="Rental item not found.")
     try:
-        available = available_quantity(db, item_id, payload.pickup_at,
-                                       payload.return_at, int(item.get("quantity_total", 1)))
+        available = available_quantity(db, item_id, payload.pickup_at, payload.return_at,
+                                       int(item.get("quantity_total", 1)))
         return {"item_id": item_id, "available_quantity": available,
-                "requested_quantity": payload.quantity,
-                "available": available >= payload.quantity,
-                "note": "Availability is based on current database records; owner confirmation is still required."}
+                "requested_quantity": payload.quantity, "available": available >= payload.quantity}
     except ValueError as error:
         raise HTTPException(status_code=400, detail=str(error))
 
 @app.post("/quote")
 def quote(payload: QuoteRequest):
     item = get_db().rental_items.find_one({"item_id": payload.item_id, "active": True})
-    if not item:
-        raise HTTPException(status_code=404, detail="Rental item not found.")
+    if not item: raise HTTPException(status_code=404, detail="Rental item not found.")
     return {"item_id": payload.item_id,
             **calculate_quote(item["daily_rate_inr"], payload.days, payload.quantity)}
 
@@ -108,18 +99,17 @@ def request_booking(payload: BookingCreate):
     try:
         booking = create_booking_request(get_db(), payload.model_dump())
     except ValueError as error:
-        raise HTTPException(status_code=400, detail=str(error))
+        raise HTTPException(status_code=409, detail=str(error))
     except LookupError as error:
         raise HTTPException(status_code=404, detail=str(error))
     except PyMongoError:
-        raise HTTPException(status_code=503, detail="Could not save booking request.")
+        raise HTTPException(status_code=503, detail="Could not save booking.")
     email_sent = notify_owner_new_request(booking)
     return {"booking": booking, "owner_email_sent": email_sent,
-            "message": "Request saved as PENDING_OWNER. It is not a confirmed booking."}
+            "message": "Booking confirmed after the availability check. Payment status is UNPAID until verified."}
 
 @app.get("/bookings/{booking_id}")
 def get_booking(booking_id: str):
     row = get_db().bookings.find_one({"booking_id": booking_id}, {"_id": 0})
-    if not row:
-        raise HTTPException(status_code=404, detail="Booking not found.")
+    if not row: raise HTTPException(status_code=404, detail="Booking not found.")
     return row

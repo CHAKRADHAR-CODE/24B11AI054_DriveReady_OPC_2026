@@ -3,7 +3,7 @@ from datetime import datetime, timezone
 from uuid import uuid4
 from pymongo.database import Database
 
-ACTIVE_BOOKING_STATUSES = ["PENDING_OWNER", "CONFIRMED"]
+ACTIVE_BOOKING_STATUSES = ["CONFIRMED"]
 
 def as_utc(value: datetime) -> datetime:
     if value.tzinfo is None:
@@ -33,17 +33,19 @@ def calculate_quote(daily_rate_inr: float, days: int, quantity: int = 1) -> dict
             "note": "Indicative subtotal only; configured taxes, deposits, fees and offers may change the final amount."}
 
 def create_booking_request(db: Database, payload: dict) -> dict:
+    """Confirm immediately after a successful availability check and explicit consent."""
     if payload.get("consent") is not True:
-        raise ValueError("Customer consent is required before saving a booking request.")
+        raise ValueError("Customer consent is required before creating a booking.")
     item = db.rental_items.find_one({"item_id": payload["item_id"], "active": True})
     if not item:
         raise LookupError("Rental item was not found or is inactive.")
     start, end = as_utc(payload["pickup_at"]), as_utc(payload["return_at"])
     if end <= start:
         raise ValueError("Return time must be later than pickup time.")
+    requested = int(payload.get("quantity", 1))
     available = available_quantity(db, payload["item_id"], start, end,
                                    int(item.get("quantity_total", 1)))
-    if available < int(payload.get("quantity", 1)):
+    if available < requested:
         raise ValueError("Not enough units are available for the selected dates.")
     booking = {
         "booking_id": "RV-" + uuid4().hex[:10].upper(),
@@ -51,11 +53,11 @@ def create_booking_request(db: Database, payload: dict) -> dict:
         "customer_name": payload["customer_name"],
         "customer_contact": payload["customer_contact"],
         "pickup_at": start, "return_at": end,
-        "quantity": int(payload.get("quantity", 1)),
+        "quantity": requested,
         "language": payload.get("language", "English"),
         "payment_mode": payload.get("payment_mode", "offline"),
         "payment_status": "UNPAID",
-        "status": "PENDING_OWNER",
+        "status": "CONFIRMED",
         "created_at": datetime.now(timezone.utc),
     }
     db.bookings.insert_one(booking)

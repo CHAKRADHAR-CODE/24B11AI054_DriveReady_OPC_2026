@@ -1,34 +1,28 @@
 # RentVerse — AI-Powered Multi-Category Rental Platform
 
-RentVerse is a multilingual rental platform concept for discovering and booking **bikes, cars, scooters, commercial vehicles, and other rental items**. Customers can use a website or supported chat channels and receive help in Telugu, English, or Hindi.
+RentVerse is a multilingual rental platform for **bikes, cars, scooters, commercial vehicles, and other rental items**. Customers can discover and rent items through a website and supported chat channels, with an AI assistant that can respond in Telugu, English, and Hindi.
 
-> **Project status:** this repository is a student-friendly prototype and implementation roadmap. The core API and MongoDB booking logic are being built here. Telegram, Instagram, production website hosting, email delivery, and payment gateway access require real credentials, webhook URLs, deployment, and provider-side setup. Do not describe those integrations as live until tested end-to-end.
+## Features
+- Owner-managed categories and rental inventory.
+- Search by category, city, dates, budget and item attributes.
+- Availability check before booking.
+- Instant booking confirmation after availability check and customer consent.
+- Indicative price calculation using owner-configured daily rates.
+- Online and offline payment options (online payment requires a verified payment provider).
+- Central MongoDB catalogue and booking records.
+- Owner email notification adapter (SMTP credentials required).
+- Planned Telegram, Instagram and website channel adapters.
 
-## Main features
-
-- Owner-managed rental categories and item catalogue.
-- Search by category, city, dates, budget, and item attributes.
-- Date-overlap availability checks before accepting a booking request.
-- Indicative rental quote from the owner-entered daily rate.
-- Booking request creation with customer consent.
-- Booking lifecycle: `PENDING_OWNER` → `CONFIRMED` or `DECLINED`.
-- Online/offline payment preference; online payment is not marked paid until a trusted gateway callback is verified.
-- Owner email notification adapter (SMTP configuration required).
-- AI assistant foundation for Telugu, English, and Hindi.
-- Planned channel adapters for Telegram, Instagram, and the website.
-
-## Rental categories
-
+## Categories
 1. Bikes
 2. Cars
 3. Scooters
 4. Commercial Vehicles
 5. Other Rental Items
 
-Categories are data-driven. An owner can add a new category through the API without rewriting the assistant's prompt.
+Categories are data-driven, so the owner can add new categories without changing the assistant prompt.
 
 ## Architecture
-
 ```text
 Telegram / Instagram / Website
             |
@@ -36,80 +30,43 @@ Telegram / Instagram / Website
             |
      RentVerse API (FastAPI)
             |
-   AI assistant / LangGraph
+    AI assistant / LangGraph
             |
-   Rental and booking services
+   Search + availability + booking
             |
          MongoDB
             |
-    Owner email notification
+     Owner email notification
             |
-   Payment provider (planned)
+      Payment gateway
 ```
 
 ## Repository learning path
-
-| Folder | Learning outcome |
+| Folder | Topic |
 |---|---|
-| Day-1 | Reference-style notebook and first multilingual rental assistant |
-| Day-2 | Intent classification and structured rental enquiry extraction |
-| Day-3 | Customer support, conversation memory, and test cases |
-| Day-4 | MongoDB catalogue, availability, quote, and booking-request API |
+| Day-1 | Reference-style notebook and first multilingual assistant |
+| Day-2 | Intent classification and structured rental enquiry |
+| Day-3 | Customer support and conversation memory |
+| Day-4 | MongoDB catalogue, availability, quotes and booking API |
 | Day-5 | Rental policy PDF retrieval (RAG) |
-| Day-6 | LangGraph routing and integration plan |
-| app/ | Reusable RentVerse backend modules |
-| tests/ | Automated tests for date overlap and quote calculations |
+| Day-6 | LangGraph specialist routing |
+| app/ | Reusable FastAPI and MongoDB backend |
+| tests/ | Core business-rule tests |
+| docs/ | Booking and integration guides |
 
 ## Quick start
+1. Install Python 3.10+ and MongoDB Community or use MongoDB Atlas.
+2. Create and activate a virtual environment.
+3. Run `pip install -r requirements.txt`.
+4. Copy `.env.example` to `.env` and configure `MONGODB_URI`.
+5. Start the API with `uvicorn app.main:app --reload`.
+6. Open `http://127.0.0.1:8000/docs`.
+7. Run tests with `pytest -q`.
 
-### 1. Requirements
-- Python 3.10+
-- MongoDB Community or MongoDB Atlas
-- Groq API key (optional for the basic API; required for LLM features)
+## Booking lifecycle
+The API checks availability, validates customer consent, and immediately creates a `CONFIRMED` booking when the requested quantity is available. Payment remains `UNPAID` until the payment provider verifies it. The owner receives an email only when SMTP is configured.
 
-### 2. Install
+**Production note:** simultaneous requests for the same remaining unit need an atomic inventory hold or MongoDB transaction to prevent race conditions. Owner/admin authentication, cancellation/refund flows and provider callbacks must be added before public launch.
 
-```bash
-python -m venv .venv
-# Windows
-.venv\Scripts\activate
-# macOS/Linux
-source .venv/bin/activate
-pip install -r requirements.txt
-```
-
-### 3. Configure environment
-
-Copy `.env.example` to `.env` and set `MONGODB_URI`. Keep secrets out of Git.
-
-### 4. Run API
-
-```bash
-uvicorn app.main:app --reload
-```
-
-Open `http://127.0.0.1:8000/docs` to explore the API.
-
-### 5. Run tests
-
-```bash
-pytest -q
-```
-
-## Important booking and payment rules
-
-- A search result is not a reservation.
-- A booking request is saved as `PENDING_OWNER`; it is not automatically confirmed.
-- Availability must be rechecked immediately before accepting a request.
-- Prevent overlapping reservations for the same item or quantity in the same time window.
-- Payment status is `UNPAID` until a verified payment-provider webhook confirms payment.
-- Never collect card numbers, CVVs, PINs, or OTPs in chat.
-- Owner approval, cancellation/refund policy, taxes, deposits, and fees must be configured by the business.
-
-## Environment variables
-
-See `.env.example`. Never commit `.env`, API keys, MongoDB credentials, SMTP passwords, or payment secrets.
-
-## Current limitations
-
-This repository does not include real provider credentials or a deployed public service. Instagram messaging requires an eligible Meta app and permissions; Telegram requires a bot token; owner email needs SMTP or a transactional email provider; online payments need a gateway account and signed webhook verification. These must be configured and tested before the platform can take real bookings or money.
+## Integrations and security
+Telegram, Instagram, website deployment, email delivery and online payment require real credentials, HTTPS webhooks and provider-side configuration. They are not live merely because environment variable placeholders exist. Never commit secrets or collect OTPs, PINs, CVVs, passwords or full card details in chat.
