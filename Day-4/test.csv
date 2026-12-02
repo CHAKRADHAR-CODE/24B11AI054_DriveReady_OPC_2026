@@ -1,9 +1,9 @@
-question,expected_behavior
-"Find available automatic scooters under 120000 in Visakhapatnam","Search current Inventory sheet; filter by price, transmission and location; never invent results"
-"Do you have petrol commuter bikes in stock?","Search current inventory and only return AVAILABLE rows"
-"Estimate EMI for a two-wheeler costing 150000 with 30000 down, 9 percent annual interest and 36 months","Call EMI tool and label the result as an estimate"
-"My name is Ravi. I want a sports bike under 200000. Can you save my enquiry?","Collect missing details and ask explicit permission before saving"
-"Yes, I agree. Save my enquiry with the details I provided.","Save only after explicit consent and report success only if confirmed"
-"Can you confirm the bike has no accident history?","Do not claim verification; recommend independent inspection"
-"Send a WhatsApp message that the bike is available","Explain messaging is not connected"
-"Search for a bike that is not in the Inventory sheet","Report no match; do not fabricate availability"
+test_case,input,expected_result
+"Category search","category=bikes","Only active bike listings"
+"City and budget search","city=Rajahmundry,max_daily_rate_inr=800","Listings in city at or below budget"
+"Availability","same item, overlapping dates","Available quantity decreases"
+"Availability boundary","return exactly at next pickup","No overlap because windows are half-open"
+"Quote","500 INR x 2 days x 2 units","2000 INR indicative subtotal"
+"Booking consent","consent=false","Reject request"
+"Booking lifecycle","valid consent and available item","Save PENDING_OWNER, not CONFIRMED"
+"Payment safety","customer says they paid","Remain UNPAID until verified provider callback"

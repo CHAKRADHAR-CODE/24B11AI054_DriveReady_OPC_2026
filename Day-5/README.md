@@ -1,53 +1,9 @@
-# Day 5 - Drive Ready OPC
+# Day 5 — Rental Policy RAG
 
-## About
-This is my Day 5 task for the Drive Ready OPC initiative.
+Build a retrieval-augmented generation (RAG) assistant over owner-approved PDF documents such as rental terms, cancellation/refund policies, deposits, pickup/return instructions, and damage reporting.
 
-In this task, I added document search and separate chat memory to MotoMate AI. It can read dealership PDF documents and use the information in them to answer questions.
+The planned pipeline is: PDF loader → text splitter → Hugging Face embeddings → Chroma vector store → relevant document retrieval → answer with filename/page references.
 
-## What I did
-- Connected MotoMate AI to the Groq API.
-- Uploaded dealership PDF documents.
-- Read the PDF files and split their text into smaller parts.
-- Converted the text into embeddings and stored them in Chroma.
-- Added a search tool to find information from the uploaded documents.
-- Added thread-based memory so different conversations keep their own history.
-- Tested the memory using two different conversation IDs.
-- Added an interactive chat to ask questions about the documents.
+Do not upload customer identity documents, payment information, or private records. If the documents do not support an answer, say that the policy is not available rather than inventing a fee or legal requirement.
 
-## Requirements
-- Google Colab
-- Groq API key
-- Python
-- Dealership-related PDF documents
-
-## How to Run
-1. Open the Day 5 code in Google Colab.
-2. Add `GROQ_API_KEY` in Colab Secrets.
-3. Enable notebook access to the secret.
-4. Install the required libraries.
-5. Run the cells in order.
-6. Upload dealership PDF files when asked.
-7. Enter a conversation ID when the chat starts.
-8. Ask questions about the uploaded documents.
-
-## Main Parts
-- **PDF Reading:** Reads the uploaded dealership PDF files.
-- **Document Search:** Finds useful information from the PDFs.
-- **Chroma:** Stores the document embeddings for searching.
-- **Thread Memory:** Keeps each conversation separate using its conversation ID.
-
-## Important Notes
-- Upload only dealership documents that you are allowed to use.
-- Do not upload customer IDs, bank statements, or other private records.
-- The assistant answers document-related questions using the uploaded PDFs. If the information is not found, it should say so instead of guessing.
-- The chat memory is stored in the current Colab session and is for learning and testing.
-
-## Tools Used
-- Python
-- Google Colab
-- Groq API
-- LangChain
-- Chroma
-- Hugging Face Embeddings
-- PyPDF
+Install root requirements, configure `GROQ_API_KEY`, then run `task.py` in a Colab or local environment with PDF access.

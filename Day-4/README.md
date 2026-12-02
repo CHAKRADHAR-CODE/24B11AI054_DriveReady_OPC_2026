@@ -1,49 +1,25 @@
-# Day 4 - Drive Ready OPC
+# Day 4 — MongoDB Rental Catalogue and Booking
 
-## About
-This is my Day 4 task for the Drive Ready OPC initiative.
+This day connects RentVerse to MongoDB and stores rental categories, inventory items, and bookings.
 
-In this task, I connected MotoMate AI to Google Sheets. The assistant can search the dealership's vehicle inventory, calculate an estimated loan EMI, and save customer enquiries as leads.
+## What it covers
+- Five rental categories: bikes, cars, scooters, commercial vehicles, and other items.
+- A central MongoDB database with `categories`, `rental_items`, and `bookings` collections.
+- Search by category and city.
+- Check available quantity for pickup and return dates.
+- Calculate a rental quote from the daily rate.
+- After availability is checked and the customer gives consent, create a booking with status `CONFIRMED` immediately.
+- Keep payment status as `UNPAID` until a real payment is verified. Both online and offline payment modes can be selected.
 
-## What I did
-- Connected Google Sheets with Python.
-- Created an Inventory sheet to store vehicle details.
-- Created a Leads sheet to store customer enquiries.
-- Added a tool to search available vehicles.
-- Added a tool to calculate monthly loan EMI.
-- Added a tool to save a customer lead after getting permission.
-- Added a chat feature to interact with MotoMate AI.
+## Run it
 
-## Requirements
-- Google Colab
-- Groq API key
-- Google account
-- Access to Google Sheets
+1. Install the MongoDB Python library: `pip install pymongo`.
+2. Start MongoDB locally, or create a MongoDB Atlas database.
+3. If using Atlas, set the `MONGODB_URI` environment variable to your connection string.
+4. From the repository folder, run: `python Day-4/task.py`.
 
-## How to Run
-1. Open the code in Google Colab.
-2. Add `GROQ_API_KEY` in Colab Secrets and enable notebook access.
-3. Run the code.
-4. Allow Google account access when asked.
-5. The code will create or open a Google Sheet named `MotoMate AI - Dealership CRM`.
-6. Add dealership vehicle details in the `Inventory` sheet.
-7. Start chatting with MotoMate AI.
+The script connects to MongoDB and inserts sample categories and rental items. The sample data is only for learning; replace it with the owner's real inventory.
 
-## Google Sheet
-The spreadsheet has two tabs:
-- `Inventory` - Stores vehicle details such as model, price, fuel type, transmission and availability.
-- `Leads` - Stores customer enquiries after the customer gives permission.
+## Important
 
-## Important Notes
-- Only vehicles marked `AVAILABLE` in the Inventory sheet will appear in search results.
-- The EMI is only an estimate. Check the final loan details with the lender.
-- A customer enquiry is saved only after the customer agrees.
-- This project does not send WhatsApp messages, emails, or bookings.
-
-## Tools Used
-- Python
-- Google Colab
-- Google Sheets
-- Groq API
-- LangChain
-- gspread
+This Day-4 exercise is a learning script, not a public booking service. Its availability check followed by insert is not atomic under simultaneous requests. Before real bookings, add an atomic inventory hold or MongoDB transaction, customer authentication, and verified payment webhooks. Never mark an online payment as paid based only on a browser redirect or chat message.
